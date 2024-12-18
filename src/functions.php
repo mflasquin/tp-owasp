@@ -3,7 +3,7 @@
 function connectDb()
 {
     try {
-        $conn = new PDO("mysql:host=127.0.0.1;dbname=authentication", 'root', '');
+        $conn = new PDO("mysql:host=db;dbname=app_db", 'app_user', 'app_password');
         // set the PDO error mode to exception
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         return $conn;
