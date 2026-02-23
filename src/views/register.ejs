@@ -2,7 +2,6 @@
 
 <div class="row justify-content-center">
   <div class="col-md-6">
-
     <div class="card">
       <div class="card-body p-4">
         <div class="text-center mb-4">
@@ -27,7 +26,6 @@
           <div class="mb-3">
             <label class="form-label fw-semibold">Mot de passe</label>
             <input type="password" name="password" class="form-control" placeholder="••••••••" required minlength="6">
-            <div class="form-text">Minimum 6 caractères (validation client uniquement — A04)</div>
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold">Bio <span class="text-muted">(optionnel)</span></label>
@@ -45,14 +43,6 @@
           Déjà un compte ? <a href="/login">Se connecter</a>
         </p>
       </div>
-    </div>
-
-    <!-- Note pédagogique -->
-    <div class="alert alert-warning mt-3 small border-0 shadow-sm">
-      <strong><i class="bi bi-bug-fill"></i> Failles A02 + A03 + A04 :</strong><br>
-      • Mot de passe stocké <strong>en clair</strong> en BDD (A02)<br>
-      • SQL injection dans tous les champs, notamment username et bio (A03)<br>
-      • Validation uniquement côté client via <code>minlength="6"</code> (A04)
     </div>
   </div>
 </div>

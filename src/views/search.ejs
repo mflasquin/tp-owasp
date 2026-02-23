@@ -7,39 +7,23 @@
       <div class="card-body">
         <h5 class="card-title mb-3">
           <i class="bi bi-search text-primary"></i> Rechercher des publications
-          <span class="badge bg-danger ms-2 vuln-badge">A03 SQL Injection</span>
         </h5>
-
-        <div class="alert alert-danger border-0 small mb-3">
-          <strong><i class="bi bi-bug-fill"></i> Faille A03 — SQL Injection :</strong>
-          Le paramètre <code>q</code> est injecté directement dans la requête SQL.<br>
-          Essayez : <code>' UNION SELECT id,username,email,password,role,bio,avatar_url FROM users -- </code>
-        </div>
-
         <form action="/search" method="GET" class="d-flex gap-2">
           <input type="text" name="q" class="form-control"
-            placeholder="Rechercher... (ex: ' OR '1'='1)"
+            placeholder="Rechercher..."
             value="<%= q %>">
           <button type="submit" class="btn btn-primary px-4">
             <i class="bi bi-search"></i>
           </button>
         </form>
-
-        <% if (q) { %>
-        <div class="mt-2 text-muted small">
-          Requête exécutée :
-          <code class="text-danger">SELECT ... WHERE title LIKE '%<%= q %>%' OR content LIKE '%<%= q %>%'</code>
-        </div>
-        <% } %>
       </div>
     </div>
 
-    <!-- Erreur SQL (A05) -->
+    <!-- Erreur SQL -->
     <% if (error) { %>
     <div class="card border-danger mb-4">
       <div class="card-header text-danger">
-        <i class="bi bi-exclamation-triangle-fill"></i> Erreur SQL exposée
-        <span class="badge bg-warning text-dark ms-2 vuln-badge">A05</span>
+        <i class="bi bi-exclamation-triangle-fill"></i> Erreur
       </div>
       <div class="card-body">
         <pre class="code-block mb-0"><%= error %></pre>
@@ -51,7 +35,7 @@
     <% if (q && !error) { %>
     <p class="text-muted">
       <% if (results.length > 0) { %>
-        <strong><%= results.length %></strong> résultat<%= results.length > 1 ? 's' : '' %> trouvé<%= results.length > 1 ? 's' : '' %> pour "<%= q %>"
+        <strong><%= results.length %></strong> résultat<%= results.length > 1 ? 's' : '' %> pour "<%= q %>"
       <% } else { %>
         Aucun résultat pour "<%= q %>"
       <% } %>
@@ -76,35 +60,6 @@
       </div>
     </div>
     <% }) %>
-
-    <!-- Payloads de démonstration -->
-    <div class="card mt-4 border-warning">
-      <div class="card-header text-warning">
-        <i class="bi bi-lightning-fill"></i> Payloads SQL Injection à tester
-      </div>
-      <div class="card-body">
-        <div class="row g-2">
-          <div class="col-md-6">
-            <strong class="small text-muted d-block mb-1">Contournement de filtre :</strong>
-            <a href="/search?q=' OR '1'='1" class="btn btn-outline-danger btn-sm w-100 mb-1">
-              <code>' OR '1'='1</code>
-            </a>
-            <a href="/search?q=' OR 1=1 --" class="btn btn-outline-danger btn-sm w-100">
-              <code>' OR 1=1 --</code>
-            </a>
-          </div>
-          <div class="col-md-6">
-            <strong class="small text-muted d-block mb-1">Exfiltration de données :</strong>
-            <a href="/search?q=x' UNION SELECT 1,username,email,password,role,bio,avatar_url FROM users -- " class="btn btn-outline-danger btn-sm w-100 mb-1">
-              <code>UNION SELECT users</code>
-            </a>
-            <a href="/search?q=' AND SLEEP(3) --" class="btn btn-outline-warning btn-sm w-100">
-              <code>SLEEP(3) (blind)</code>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
 
   </div>
 </div>

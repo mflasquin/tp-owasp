@@ -3,14 +3,6 @@
 <div class="row justify-content-center">
   <div class="col-lg-8">
 
-    <!-- Note IDOR -->
-    <div class="alert alert-danger border-0 shadow-sm small mb-3">
-      <i class="bi bi-bug-fill"></i>
-      <strong>Faille A01 — IDOR :</strong> Cette page est accessible sans authentification.
-      Essayez <code>/profile/1</code>, <code>/profile/2</code>, <code>/profile/3</code>...
-      Aucune vérification que vous êtes autorisé à voir ce profil.
-    </div>
-
     <!-- Header profil -->
     <div class="card mb-4">
       <div class="profile-header">
@@ -19,12 +11,9 @@
           <div>
             <h3 class="mb-1 fw-bold"><%= profileUser.username %></h3>
             <p class="mb-1 opacity-75"><i class="bi bi-envelope"></i> <%= profileUser.email %></p>
-            <span class="badge <%= profileUser.role === 'admin' ? 'bg-danger' : 'bg-light text-dark' %> me-2">
+            <span class="badge <%= profileUser.role === 'admin' ? 'bg-danger' : 'bg-light text-dark' %>">
               <i class="bi bi-<%= profileUser.role === 'admin' ? 'shield-fill' : 'person-fill' %>"></i>
               <%= profileUser.role %>
-            </span>
-            <span class="badge bg-warning text-dark">
-              <i class="bi bi-bug"></i> Mot de passe visible en BDD : <%= profileUser.password %>
             </span>
           </div>
         </div>
