@@ -1,0 +1,147 @@
+<%- include('layout/header', {title: 'Administration'}) %>
+
+<% if (denied) { %>
+<div class="row justify-content-center">
+  <div class="col-md-6 text-center py-5">
+    <i class="bi bi-lock-fill text-danger" style="font-size: 4rem;"></i>
+    <h3 class="mt-3">Accès refusé</h3>
+    <p class="text-muted">Vous n'êtes pas administrateur.</p>
+    <div class="alert alert-warning border-0 shadow-sm mt-4 text-start">
+      <strong><i class="bi bi-bug-fill"></i> Faille A01 — Broken Access Control :</strong><br>
+      La vérification est faite côté URL. Ajoutez simplement <code>?role=admin</code> à l'URL pour bypasser :<br>
+      <a href="/admin?role=admin" class="btn btn-danger btn-sm mt-2">
+        <i class="bi bi-unlock"></i> Accéder via /admin?role=admin
+      </a>
+    </div>
+  </div>
+</div>
+<% } else { %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0"><i class="bi bi-shield-lock-fill text-danger"></i> Panneau d'administration</h2>
+  <span class="badge bg-danger">A01 + A02</span>
+</div>
+
+<div class="alert alert-danger border-0 shadow-sm small mb-4">
+  <i class="bi bi-bug-fill"></i>
+  <strong>Faille A01 :</strong> Accessible via <code>?role=admin</code> sans authentification réelle.<br>
+  <strong>Faille A02 :</strong> Les mots de passe sont affichés en clair dans ce tableau.
+</div>
+
+<!-- Onglets -->
+<ul class="nav nav-tabs mb-4" id="adminTabs">
+  <li class="nav-item">
+    <a class="nav-link active" data-bs-toggle="tab" href="#tab-users">
+      <i class="bi bi-people-fill"></i> Utilisateurs (<%= users.length %>)
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="tab" href="#tab-posts">
+      <i class="bi bi-file-text-fill"></i> Publications (<%= posts.length %>)
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="tab" href="#tab-comments">
+      <i class="bi bi-chat-fill"></i> Commentaires (<%= comments.length %>)
+    </a>
+  </li>
+</ul>
+
+<div class="tab-content">
+
+  <!-- Onglet Utilisateurs -->
+  <div class="tab-pane fade show active" id="tab-users">
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Avatar</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th class="text-danger">Mot de passe <i class="bi bi-bug-fill"></i></th>
+                <th>Rôle</th>
+                <th>Bio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% users.forEach(u => { %>
+              <tr>
+                <td><code><%= u.id %></code></td>
+                <td><img src="<%= u.avatar_url %>" class="avatar" alt="avatar"></td>
+                <td><a href="/profile/<%= u.id %>" class="text-decoration-none"><%= u.username %></a></td>
+                <td><small><%= u.email %></small></td>
+                <td class="text-danger fw-semibold"><code><%= u.password %></code></td>
+                <td>
+                  <span class="badge <%= u.role === 'admin' ? 'bg-danger' : 'bg-primary' %>">
+                    <%= u.role %>
+                  </span>
+                </td>
+                <td><small class="text-muted"><%= u.bio ? u.bio.substring(0, 50) : '—' %></small></td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onglet Publications -->
+  <div class="tab-pane fade" id="tab-posts">
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr><th>ID</th><th>Auteur</th><th>Titre</th><th>Contenu</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              <% posts.forEach(p => { %>
+              <tr>
+                <td><code><%= p.id %></code></td>
+                <td><a href="/profile/<%= p.user_id %>" class="text-decoration-none"><%= p.username %></a></td>
+                <td><a href="/post/<%= p.id %>" class="text-decoration-none"><%= p.title %></a></td>
+                <td><small class="text-muted"><%= p.content.substring(0, 80) %>...</small></td>
+                <td><small><%= new Date(p.created_at).toLocaleDateString('fr-FR') %></small></td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onglet Commentaires -->
+  <div class="tab-pane fade" id="tab-comments">
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr><th>ID</th><th>Post</th><th>Auteur</th><th>Contenu</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              <% comments.forEach(c => { %>
+              <tr>
+                <td><code><%= c.id %></code></td>
+                <td><a href="/post/<%= c.post_id %>" class="text-decoration-none">#<%= c.post_id %></a></td>
+                <td><a href="/profile/<%= c.user_id %>" class="text-decoration-none"><%= c.username %></a></td>
+                <td><small class="text-muted"><%- c.content.substring(0, 100) %></small></td>
+                <td><small><%= new Date(c.created_at).toLocaleDateString('fr-FR') %></small></td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<% } %>
+
+<%- include('layout/footer') %>

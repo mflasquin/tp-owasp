@@ -1,0 +1,118 @@
+<%- include('layout/header', {title: 'Accueil'}) %>
+
+<div class="row">
+  <!-- Feed principal -->
+  <div class="col-lg-8">
+
+    <!-- Alerte pédagogique -->
+    <div class="alert alert-warning border-0 shadow-sm mb-4" role="alert">
+      <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Application pédagogique vulnérable</h6>
+      <small>Cette application contient volontairement des failles OWASP Top 10. Ne pas utiliser en production.</small>
+    </div>
+
+    <!-- Login inline GET (A02 + A03) -->
+    <% if (!user) { %>
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="card-title text-muted mb-3">
+          <i class="bi bi-person-circle"></i> Connexion rapide
+          <span class="badge bg-danger vuln-badge ms-2">A02 + A03</span>
+        </h6>
+        <form action="/" method="GET" class="row g-2">
+          <div class="col-md-4">
+            <input type="email" name="email" class="form-control form-control-sm" placeholder="Email" required>
+          </div>
+          <div class="col-md-4">
+            <input type="password" name="password" class="form-control form-control-sm" placeholder="Mot de passe" required>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Se connecter</button>
+          </div>
+          <div class="col-md-2">
+            <a href="/login" class="btn btn-outline-secondary btn-sm w-100">Formulaire complet</a>
+          </div>
+        </form>
+        <small class="text-muted d-block mt-2">
+          <i class="bi bi-bug text-danger"></i>
+          <strong>Faille A02 :</strong> credentials passés en clair dans l'URL (GET).
+          <strong>Faille A03 :</strong> SQL injection possible dans les champs email/password.
+        </small>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Posts -->
+    <% posts.forEach(post => { %>
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+          <img src="<%= post.avatar_url %>" class="avatar me-2" alt="avatar">
+          <div>
+            <a href="/profile/<%= post.user_id %>" class="fw-semibold text-decoration-none text-dark"><%= post.username %></a>
+            <div class="text-muted small"><i class="bi bi-clock"></i> <%= new Date(post.created_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}) %></div>
+          </div>
+        </div>
+        <h5 class="card-title"><%= post.title %></h5>
+        <p class="card-text text-muted"><%= post.content.substring(0, 150) %><%= post.content.length > 150 ? '...' : '' %></p>
+        <a href="/post/<%= post.id %>" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-chat-dots"></i> Lire et commenter
+        </a>
+      </div>
+    </div>
+    <% }) %>
+
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-shield-exclamation text-danger"></i> Failles OWASP présentes</h6>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-1"><span class="badge bg-danger me-1">A01</span> IDOR, Path Traversal, Admin bypass</li>
+          <li class="mb-1"><span class="badge bg-warning text-dark me-1">A02</span> Passwords en clair, cookies</li>
+          <li class="mb-1"><span class="badge bg-danger me-1">A03</span> SQLi, XSS stored, Command Injection</li>
+          <li class="mb-1"><span class="badge bg-secondary me-1">A04</span> Pas de rate limiting</li>
+          <li class="mb-1"><span class="badge bg-warning text-dark me-1">A05</span> Stack traces exposées</li>
+          <li class="mb-1"><span class="badge bg-info me-1">A06</span> axios@0.21.1 (CVE-2021-3749)</li>
+          <li class="mb-1"><span class="badge bg-warning text-dark me-1">A07</span> Session non détruite</li>
+          <li class="mb-1"><span class="badge bg-secondary me-1">A09</span> Passwords loggés</li>
+          <li class="mb-1"><span class="badge bg-danger me-1">A10</span> SSRF via fetch URL</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-people-fill text-primary"></i> Comptes de test</h6>
+        <ul class="list-unstyled small mb-0">
+          <li><i class="bi bi-person-badge-fill text-danger"></i> <strong>admin@example.com</strong> / admin123</li>
+          <li><i class="bi bi-person-fill"></i> <strong>alice@example.com</strong> / alice456</li>
+          <li><i class="bi bi-person-fill"></i> <strong>bob@example.com</strong> / bob789</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-link-45deg"></i> Liens rapides</h6>
+        <div class="d-grid gap-2">
+          <a href="/search?q='" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-bug"></i> Tester SQLi (search)
+          </a>
+          <a href="/admin?role=admin" class="btn btn-outline-warning btn-sm">
+            <i class="bi bi-unlock"></i> Bypass Admin
+          </a>
+          <a href="/profile/1" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-person"></i> IDOR profil #1
+          </a>
+          <a href="/tools" class="btn btn-outline-info btn-sm">
+            <i class="bi bi-tools"></i> Outils (CMDi/SSRF)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('layout/footer') %>

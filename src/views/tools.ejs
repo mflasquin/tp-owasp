@@ -1,0 +1,155 @@
+<%- include('layout/header', {title: 'Outils réseau'}) %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0"><i class="bi bi-tools text-primary"></i> Outils réseau</h2>
+  <div>
+    <span class="badge bg-danger me-1">A01 Path Traversal</span>
+    <span class="badge bg-danger me-1">A03 CMDi</span>
+    <span class="badge bg-warning text-dark">A10 SSRF</span>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <!-- Card Ping (Command Injection) -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header py-3">
+        <h5 class="mb-0">
+          <i class="bi bi-wifi text-primary"></i> Ping
+          <span class="badge bg-danger ms-2 vuln-badge">A03 CMDi</span>
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-danger border-0 small mb-3">
+          <strong><i class="bi bi-bug-fill"></i> Command Injection :</strong><br>
+          Exécute <code>ping -c 3 &lt;host&gt;</code> sans validation.<br>
+          Essayez : <code>8.8.8.8; whoami</code> ou<br>
+          <code>8.8.8.8 && cat /etc/passwd</code>
+        </div>
+        <form action="/tools/ping" method="GET">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Hôte / IP</label>
+            <input type="text" name="host" class="form-control"
+              placeholder="ex: 8.8.8.8; whoami"
+              value="<%= typeof pingResult !== 'undefined' ? '' : '' %>">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-play-fill"></i> Lancer le ping
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Fetch (SSRF) -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header py-3">
+        <h5 class="mb-0">
+          <i class="bi bi-cloud-download text-success"></i> Fetch URL
+          <span class="badge bg-warning text-dark ms-2 vuln-badge">A10 SSRF</span>
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-warning border-0 small mb-3">
+          <strong><i class="bi bi-bug-fill"></i> SSRF (A10) + A06 :</strong><br>
+          Utilise <code>axios@0.21.1</code> (CVE-2021-3749).<br>
+          Essayez : <code>http://localhost:3000</code><br>
+          ou <code>http://169.254.169.254/latest/meta-data/</code>
+        </div>
+        <form action="/tools/fetch" method="GET">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">URL à récupérer</label>
+            <input type="text" name="url" class="form-control"
+              placeholder="ex: http://localhost:3000">
+          </div>
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-arrow-down-circle"></i> Récupérer
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card File (Path Traversal) -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header py-3">
+        <h5 class="mb-0">
+          <i class="bi bi-file-earmark-text text-warning"></i> Lire fichier
+          <span class="badge bg-danger ms-2 vuln-badge">A01 Traversal</span>
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-danger border-0 small mb-3">
+          <strong><i class="bi bi-bug-fill"></i> Path Traversal (A01) :</strong><br>
+          Lit <code>/var/www/ + name</code> sans normalisation.<br>
+          Essayez : <code>../etc/passwd</code><br>
+          ou <code>../../etc/hostname</code>
+        </div>
+        <form action="/tools/file" method="GET">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nom du fichier</label>
+            <input type="text" name="name" class="form-control"
+              placeholder="ex: ../etc/passwd">
+          </div>
+          <button type="submit" class="btn btn-warning w-100">
+            <i class="bi bi-folder-open"></i> Lire le fichier
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Résultats -->
+<% if (error) { %>
+<div class="card mt-4 border-danger">
+  <div class="card-header text-danger">
+    <i class="bi bi-exclamation-triangle-fill"></i> Erreur
+    <span class="badge bg-warning text-dark ms-2 vuln-badge">A05 Stack trace</span>
+  </div>
+  <div class="card-body">
+    <pre class="code-block mb-0"><%= error %></pre>
+  </div>
+</div>
+<% } %>
+
+<% if (pingResult) { %>
+<div class="card mt-4">
+  <div class="card-header text-primary">
+    <i class="bi bi-terminal-fill"></i> Résultat Ping
+    <span class="badge bg-danger ms-2 vuln-badge">A03 Command Injection</span>
+  </div>
+  <div class="card-body">
+    <pre class="code-block mb-0"><%= pingResult %></pre>
+  </div>
+</div>
+<% } %>
+
+<% if (fetchResult) { %>
+<div class="card mt-4">
+  <div class="card-header text-success">
+    <i class="bi bi-globe"></i> Résultat Fetch
+    <span class="badge bg-warning text-dark ms-2 vuln-badge">A10 SSRF</span>
+  </div>
+  <div class="card-body">
+    <pre class="code-block mb-0"><%= fetchResult %></pre>
+  </div>
+</div>
+<% } %>
+
+<% if (fileResult) { %>
+<div class="card mt-4">
+  <div class="card-header text-warning">
+    <i class="bi bi-file-earmark-code"></i> Contenu du fichier
+    <span class="badge bg-danger ms-2 vuln-badge">A01 Path Traversal</span>
+  </div>
+  <div class="card-body">
+    <pre class="code-block mb-0"><%= fileResult %></pre>
+  </div>
+</div>
+<% } %>
+
+<%- include('layout/footer') %>

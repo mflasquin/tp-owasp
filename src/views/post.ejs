@@ -1,0 +1,90 @@
+<%- include('layout/header', {title: post.title}) %>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <!-- Article -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-3">
+          <img src="<%= post.avatar_url %>" class="avatar me-2" alt="avatar">
+          <div>
+            <a href="/profile/<%= post.user_id %>" class="fw-semibold text-decoration-none text-dark"><%= post.username %></a>
+            <div class="text-muted small">
+              <i class="bi bi-clock"></i>
+              <%= new Date(post.created_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}) %>
+            </div>
+          </div>
+        </div>
+        <h2 class="card-title h4 mb-3"><%= post.title %></h2>
+        <div class="post-content text-dark"><%= post.content %></div>
+      </div>
+    </div>
+
+    <!-- Section commentaires -->
+    <div class="card mb-4">
+      <div class="card-header py-3">
+        <h5 class="mb-0">
+          <i class="bi bi-chat-dots-fill text-primary"></i>
+          <%= comments.length %> commentaire<%= comments.length !== 1 ? 's' : '' %>
+          <span class="badge bg-danger ms-2 vuln-badge">A03 XSS STORED</span>
+        </h5>
+      </div>
+      <div class="card-body">
+
+        <!-- Note XSS -->
+        <div class="alert alert-danger border-0 small mb-3">
+          <i class="bi bi-bug-fill"></i>
+          <strong>Faille A03 — XSS Stored :</strong> Les commentaires sont affichés avec
+          <code>&lt;%-</code> (non échappé). Injectez du HTML/JS :
+          <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> ou
+          <code>&lt;img src=x onerror="alert(document.cookie)"&gt;</code>
+        </div>
+
+        <!-- Liste des commentaires -->
+        <% comments.forEach(comment => { %>
+        <div class="comment-card mb-2">
+          <div class="d-flex align-items-center mb-1">
+            <img src="<%= comment.avatar_url %>" class="avatar me-2" style="width:32px;height:32px;" alt="avatar">
+            <div>
+              <a href="/profile/<%= comment.user_id %>" class="fw-semibold small text-decoration-none text-dark"><%= comment.username %></a>
+              <div class="text-muted" style="font-size:0.75rem;">
+                <%= new Date(comment.created_at).toLocaleDateString('fr-FR') %>
+              </div>
+            </div>
+          </div>
+          <!-- A03 : XSS Stored — <%- non échappé intentionnel -->
+          <div class="small"><%- comment.content %></div>
+        </div>
+        <% }) %>
+
+        <!-- Formulaire de commentaire -->
+        <hr class="my-3">
+        <% if (user) { %>
+        <h6 class="mb-2">Ajouter un commentaire</h6>
+        <form action="/post/<%= post.id %>/comment" method="POST">
+          <div class="mb-2">
+            <textarea name="content" class="form-control form-control-sm" rows="3"
+              placeholder="Écrivez un commentaire... (XSS possible : <script>alert(1)</script>)"
+              required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="bi bi-send"></i> Publier
+          </button>
+        </form>
+        <% } else { %>
+        <div class="text-center text-muted py-2">
+          <a href="/login">Connectez-vous</a> pour laisser un commentaire.
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <a href="/" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Retour au feed
+    </a>
+
+  </div>
+</div>
+
+<%- include('layout/footer') %>

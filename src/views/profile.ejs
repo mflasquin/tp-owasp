@@ -1,0 +1,70 @@
+<%- include('layout/header', {title: profileUser.username}) %>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <!-- Note IDOR -->
+    <div class="alert alert-danger border-0 shadow-sm small mb-3">
+      <i class="bi bi-bug-fill"></i>
+      <strong>Faille A01 — IDOR :</strong> Cette page est accessible sans authentification.
+      Essayez <code>/profile/1</code>, <code>/profile/2</code>, <code>/profile/3</code>...
+      Aucune vérification que vous êtes autorisé à voir ce profil.
+    </div>
+
+    <!-- Header profil -->
+    <div class="card mb-4">
+      <div class="profile-header">
+        <div class="d-flex align-items-center">
+          <img src="<%= profileUser.avatar_url %>" class="avatar-lg me-3" alt="avatar">
+          <div>
+            <h3 class="mb-1 fw-bold"><%= profileUser.username %></h3>
+            <p class="mb-1 opacity-75"><i class="bi bi-envelope"></i> <%= profileUser.email %></p>
+            <span class="badge <%= profileUser.role === 'admin' ? 'bg-danger' : 'bg-light text-dark' %> me-2">
+              <i class="bi bi-<%= profileUser.role === 'admin' ? 'shield-fill' : 'person-fill' %>"></i>
+              <%= profileUser.role %>
+            </span>
+            <span class="badge bg-warning text-dark">
+              <i class="bi bi-bug"></i> Mot de passe visible en BDD : <%= profileUser.password %>
+            </span>
+          </div>
+        </div>
+        <% if (profileUser.bio) { %>
+        <p class="mt-3 mb-0 opacity-90"><%= profileUser.bio %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Posts de l'utilisateur -->
+    <h5 class="mb-3"><i class="bi bi-grid-fill text-primary"></i> Publications de <%= profileUser.username %></h5>
+
+    <% if (posts.length === 0) { %>
+    <div class="card">
+      <div class="card-body text-center text-muted py-4">
+        <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+        <p class="mt-2 mb-0">Aucune publication pour le moment.</p>
+      </div>
+    </div>
+    <% } %>
+
+    <% posts.forEach(post => { %>
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">
+          <a href="/post/<%= post.id %>" class="text-decoration-none text-dark"><%= post.title %></a>
+        </h6>
+        <p class="card-text text-muted small"><%= post.content.substring(0, 200) %><%= post.content.length > 200 ? '...' : '' %></p>
+        <div class="d-flex justify-content-between align-items-center">
+          <small class="text-muted">
+            <i class="bi bi-clock"></i>
+            <%= new Date(post.created_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}) %>
+          </small>
+          <a href="/post/<%= post.id %>" class="btn btn-outline-primary btn-sm">Lire</a>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+
+  </div>
+</div>
+
+<%- include('layout/footer') %>
