@@ -23,7 +23,7 @@ git checkout nodejs
 docker-compose up -d
 ```
 
-- **App** : http://127.0.0.1:3000
+- **App** : http://127.0.0.1:3100
 - **phpMyAdmin** : http://127.0.0.1:8080
 
 ## Comptes de test
